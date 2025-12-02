@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kuis Matematika Kelas 4 - SAS</title>
+<style>
+ body { font-family: Arial, sans-serif; padding: 20px; }
+ .soal { margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+ .jawaban-benar { color: green; font-weight: bold; }
+ .jawaban-salah { color: red; font-weight: bold; }
+ #hasil { margin-top: 20px; font-size: 22px; font-weight: bold; }
+ #timer { font-size: 22px; font-weight: bold; color: blue; margin-bottom: 20px; }
+ button { padding: 10px 20px; font-size: 16px; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h2>Kuis Matematika Kelas 4 - SAS</h2>
+<div id="timer">Sisa waktu: 60:00</div>
+
+<form id="quizForm">
+<div id="soalContainer"></div>
+<button type="button" onclick="selesai()">Selesai</button>
+</form>
+
+<div id="hasil"></div>
+<div id="pembahasan"></div>
+
+<script>
+// ===== TIMER 60 MENIT =====
+let waktu = 60 * 60;
+let timer = setInterval(function(){
+    let menit = Math.floor(waktu / 60);
+    let detik = waktu % 60;
+    if(detik < 10) detik = "0" + detik;
+
+    document.getElementById("timer").innerHTML = `Sisa waktu: ${menit}:${detik}`;
+    if(waktu <= 0){ clearInterval(timer); selesai(); }
+    waktu--;
+}, 1000);
+
+// ===== DAFTAR SOAL =====
+const soalList = [
+{t:"Nilai tempat: angka 7 pada bilangan 7.543 menempati tempat ...", o:["Satuan","Puluhan","Ribuan","Ratusan"], j:2},
+{t:"Nilai angka 5 pada bilangan 45.892 adalah ...", o:["5","50","500","5.000"], j:1},
+{t:"Hasil dari 345 + 128 adalah ...", o:["463","473","483","493"], j:1},
+{t:"Hasil 5.609 + 2.110 =", o:["7.519","7.709","7.718","7.999"], j:1},
+{t:"Hasil pengurangan 900 − 456 adalah ...", o:["454","444","434","420"], j:2},
+{t:"1.000 − 678 =", o:["222","312","332","342"], j:0},
+{t:"Hasil 25 × 4 =", o:["50","75","100","125"], j:2},
+{t:"Hasil 36 × 8 =", o:["128","288","248","238"], j:1},
+{t:"Hasil 120 ÷ 6 =", o:["10","15","20","18"], j:1},
+{t:"Hasil 360 ÷ 9 =", o:["30","20","50","40"], j:0},
+{t:"0,5 dalam bentuk desimal adalah ...", o:["1/2","2/1","5/10","10/5"], j:0},
+{t:"0,75 sama dengan ...", o:["1/2","3/4","2/3","1/4"], j:1},
+{t:"20% sama dengan ...", o:["1/5","2/10","20/100","Semua benar"], j:3},
+{t:"50% sama dengan ...", o:["1/2","2/4","5/10","Semua benar"], j:3},
+{t:"1/4 + 1/4 =", o:["1/2","2/4","3/4","4/4"], j:0},
+{t:"3/10 + 4/10 =", o:["6/10","7/10","8/10","5/10"], j:1},
+{t:"Urutan bilangan dari yang terkecil: 56, 12, 89, 34", o:["12,34,56,89","12,56,34,89","34,12,56,89","12,56,89,34"], j:0},
+{t:"Bilangan kelipatan 6 berikut adalah ...", o:["18","20","22","25"], j:0},
+{t:"Kelipatan 9 adalah ...", o:["18","27","36","Semua benar"], j:3},
+{t:"Faktor dari 12 adalah ...", o:["1,2,3,4,6,12","1,3,5,12","2,4,6,12","3,6,12"], j:0},
+{t:"Bilangan 24 memiliki faktor berikut, kecuali ...", o:["1","2","3","5"], j:3},
+{t:"480 + 320 =", o:["700","750","800","820"], j:2},
+{t:"1.500 − 650 =", o:["850","900","950","1.000"], j:0},
+{t:"Hasil 14 × 7 =", o:["98","78","84","91"], j:0},
+{t:"Hasil 144 ÷ 12 =", o:["10","11","12","13"], j:2},
+{t:"0,2 sama dengan ...", o:["2/10","1/5","0,20","Semua benar"], j:3},
+{t:"75% sama dengan ...", o:["3/4","75/100","0,75","Semua benar"], j:3},
+{t:"2/6 + 1/6 =", o:["1/6","2/6","3/6","4/6"], j:2},
+{t:"Urutan dari terbesar ke terkecil: 90, 45, 120, 30", o:["120, 90, 45, 30","120, 45, 90, 30","90, 120, 45, 30","120, 30, 45, 90"], j:0},
+{t:"Faktor dari 18 adalah ...", o:["1,2,3,6,9,18","1,3,6,9","2,3,6,18","3,6,9,18"], j:0}
+];
+
+// ===== GENERATE SOAL =====
+let html = "";
+soalList.forEach((s, i) => {
+    html += `<div class='soal'><b>${i+1}. ${s.t}</b><br>`;
+    s.o.forEach((opt, idx) => {
+        html += `<label><input type='radio' name='soal${i}' value='${idx}'> ${opt}</label><br>`;
+    });
+    html += `</div>`;
+});
+
+document.getElementById("soalContainer").innerHTML = html;
+
+// ===== FUNGSI SELESAI =====
+function selesai(){
+    clearInterval(timer);
+    let benar = 0;
+    let pemb = "<h3>Pembahasan:</h3>";
+
+    soalList.forEach((s, i) => {
+        let pilih = document.querySelector(`input[name='soal${i}']:checked`);
+        let jawaban = pilih ? parseInt(pilih.value) : -1;
+        if(jawaban === s.j) benar++;
+
+        pemb += `<p><b>${i+1}. ${s.t}</b><br>`;
+        s.o.forEach((opt, idx) => {
+            if(idx === s.j){
+                pemb += `<span class='jawaban-benar'>${opt} ✔</span><br>`;
+            } else if(idx === jawaban){
+                pemb += `<span class='jawaban-salah'>${opt} ✖</span><br>`;
+            } else {
+                pemb += `${opt}<br>`;
+            }
+        });
+        pemb += "</p>";
+    });
+
+    let nilai = Math.round((benar / soalList.length) * 100);
+    document.getElementById("hasil").innerHTML = `Nilai Anda: ${nilai}`;
+    document.getElementById("pembahasan").innerHTML = pemb;
+}
+</script>
+
+</body>
+</html>
